@@ -1,0 +1,30 @@
+# Backup files
+*.bak
+*.bak.*
+*.backup
+
+# Config files with sensitive data
+config.json
+*.json.bak*
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+*.temp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment files
+.env
+.env.*

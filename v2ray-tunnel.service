@@ -1,0 +1,18 @@
+[Unit]
+Description=V2Ray Transparent Proxy Tunnel
+Documentation=https://github.com/YOUR_USERNAME/v2ray-tun
+After=network-online.target v2ray.service
+Wants=network-online.target
+Requires=v2ray.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/v2ray-tun/v2ray-tunnel-on.sh
+ExecStop=/opt/v2ray-tun/v2ray-tunnel-off.sh
+
+# Security hardening
+NoNewPrivileges=no
+
+[Install]
+WantedBy=multi-user.target
