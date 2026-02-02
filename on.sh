@@ -30,8 +30,20 @@ iptables -t nat -A "$CHAIN" -p tcp -j REDIRECT --to-ports "$TPORT"
 # Hook ONLY into OUTPUT (host traffic)
 iptables -t nat -C OUTPUT -p tcp -j "$CHAIN" 2>/dev/null || iptables -t nat -A OUTPUT -p tcp -j "$CHAIN"
 
-# Make sure we are NOT hooking PREROUTING (which can break inbound NAT/web/ssh)
-iptables -t nat -D PREROUTING -p tcp -j "$CHAIN" 2>/dev/null || true
+# Hook PREROUTING for Docker container traffic (from docker0 bridge interface)
+# This captures outgoing traffic from Docker containers
+if ip link show docker0 &>/dev/null; then
+  iptables -t nat -C PREROUTING -i docker0 -p tcp -j "$CHAIN" 2>/dev/null || \
+    iptables -t nat -A PREROUTING -i docker0 -p tcp -j "$CHAIN"
+  echo "🐳 Docker traffic tunneling enabled (interface: docker0)"
+fi
+
+# Also check for br- interfaces (Docker custom networks)
+for iface in $(ip -o link show | awk -F': ' '{print $2}' | grep '^br-'); do
+  iptables -t nat -C PREROUTING -i "$iface" -p tcp -j "$CHAIN" 2>/dev/null || \
+    iptables -t nat -A PREROUTING -i "$iface" -p tcp -j "$CHAIN"
+  echo "🐳 Docker traffic tunneling enabled (interface: $iface)"
+done
 
 echo "✅ V2Ray tunnel ON (TCP). Port=$TPORT Mark=$MARK"
 
